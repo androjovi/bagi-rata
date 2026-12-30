@@ -1,0 +1,134 @@
+/* Draft tanpa arahan desain (ENERGY 1 / RHYTHM 1 / MOTION 1).
+   Hijau hanya untuk tombol utama, pilihan aktif, dan jumlah yang harus dibayar.
+   Hanya hasil yang diberi latar, supaya langsung terlihat. Font sistem: cepat dan akrab di HP. */
+:root {
+  --latar: #fff;
+  --lembut: #eff6f2;
+  --tinta: #17211d;
+  --redup: #55645d;
+  --tepi: #7a8b83;
+  --garis: #dfe6e2;
+  --aksen: #0b6245;
+  --salah: #a3221a;
+  --sentuh: 44px;
+  font-size: 87.5%;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0 auto;
+  max-width: 60rem;
+  padding: 1.5rem 1rem 3rem;
+  background: var(--latar);
+  color: var(--tinta);
+  font: 1rem/1.5 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+h1 { margin: 0; font-size: 1.6rem; line-height: 1.2; letter-spacing: -.02em; }
+header p { margin: .25rem 0 1.75rem; color: var(--redup); }
+h2 { margin: 0 0 .75rem; font-size: 1.15rem; }
+h3 { margin: 1.25rem 0 .25rem; font-size: 1rem; }
+section + section, main > div + div { margin-top: 2rem; }
+ul { list-style: none; margin: 0; padding: 0; }
+label, legend { display: block; padding: 0; margin-bottom: .25rem; font-weight: 600; }
+fieldset { margin: 1rem 0; padding: 0; border: 0; min-width: 0; }
+#form-belanja > label:not(:first-child) { margin-top: 1rem; }
+
+input:not([type=checkbox]), textarea {
+  width: 100%;
+  min-height: var(--sentuh);
+  padding: .25rem .75rem;
+  border: 1px solid var(--tepi);
+  border-radius: 8px;
+  background: var(--latar);
+  color: inherit;
+  font: inherit;
+}
+button {
+  min-height: var(--sentuh);
+  padding: .25rem 1rem;
+  border: 0;
+  border-radius: 8px;
+  background: var(--aksen);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+button:hover { background: #084a34; }
+button.teks { padding: .25rem .5rem; background: none; color: var(--redup); font-weight: 400; }
+button.teks:hover { color: var(--tinta); text-decoration: underline; }
+:focus-visible, .chip:has(:focus-visible) { outline: 2px solid var(--tinta); outline-offset: 2px; }
+
+.sejajar { display: flex; gap: .5rem; }
+.sejajar input { flex: 1; min-width: 0; }
+.sejajar button { flex: none; }
+.redup { margin: 0; color: var(--redup); }
+.pesan { margin: .5rem 0; color: var(--salah); font-weight: 600; }
+.pesan:empty { display: none; }
+
+#daftar-orang, #pilih-peserta, #pilih-penalang { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--sentuh);
+  margin: 0;
+  padding: 0 .9rem;
+  border: 1px solid var(--tepi);
+  border-radius: 999px;
+  font-weight: 400;
+}
+label.chip { position: relative; cursor: pointer; }
+label.chip:hover { background: var(--lembut); }
+/* Kotak centang tetap ada untuk keyboard dan pembaca layar, hanya tidak digambar. */
+.chip input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.chip:has(:checked) { border-color: var(--aksen); background: var(--lembut); color: var(--aksen); font-weight: 600; }
+.chip:has(:checked)::before { content: "✓"; margin-right: .4rem; }
+li.chip { padding-right: 0; border-color: var(--garis); }
+li.chip button { min-width: var(--sentuh); font-size: 1.2rem; line-height: 1; }
+.semua { display: flex; align-items: center; gap: .5rem; min-height: var(--sentuh); margin: 0; font-weight: 400; cursor: pointer; }
+.semua input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--aksen); }
+#jumlah-dipilih { margin-left: auto; }
+#pesan-riwayat { margin: 0 0 .5rem; }
+.judul-ikon { display: flex; align-items: center; gap: .25rem; margin-bottom: .25rem; }
+.judul-ikon h2 { margin: 0; }
+#hapus-semua { display: grid; place-items: center; width: var(--sentuh); padding: 0; color: var(--salah); }
+#hapus-semua:hover { background: #fbeceb; }
+.penalang { display: flex; align-items: center; gap: .5rem; max-width: 100%; }
+.penalang .uang { width: 8.5rem; }
+
+.hasil { padding: 1.25rem; border-radius: 12px; background: var(--lembut); }
+.baris { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 1rem; margin: 0; padding: .3rem 0; }
+.baris strong { margin-left: auto; font-variant-numeric: tabular-nums; }
+.baris p { flex-basis: 100%; }
+#transfer h4 { font-size: 1.15rem; }
+#transfer h4 strong { color: var(--aksen); font-weight: inherit; }
+#transfer li { padding-left: 1rem; }
+#transfer li strong { font-weight: 400; }
+#transfer p { margin: 0; }
+#transfer > div + div { margin-top: .5rem; padding-top: .5rem; border-top: 1px solid #c9d6cf; }
+.total { margin: .75rem 0; padding-top: .75rem; border-top: 1px solid #c9d6cf; }
+#daftar-belanja > li, #daftar-riwayat > li { padding: .5rem 0; border-top: 1px solid var(--garis); }
+.rincian { display: flex; align-items: flex-start; }
+.rincian p { flex: 1; min-width: 0; }
+.rincian button { flex: none; margin-top: -.25rem; }
+
+@media (min-width: 52rem) {
+  main { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; }
+  main > div + div { margin-top: 0; }
+}
+/* Gerakan hanya untuk menunjukkan apa yang berubah, dan mati kalau perangkat meminta kurangi gerakan. */
+@media (prefers-reduced-motion: no-preference) {
+  .sorot { border-radius: 4px; animation: sorot 1.2s ease-out; }
+  label.chip { transition: background-color .15s, border-color .15s, color .15s, transform .15s; }
+  label.chip:active { transform: scale(.95); }
+}
+@keyframes sorot { from { background-color: #c6e6d4; } }
+/* Mouse tidak butuh area sentuh 44px, jadi baris bisa lebih rapat. */
+@media (pointer: fine) {
+  :root { --sentuh: 32px; }
+}
+/* iPhone otomatis zoom kalau huruf di kolom isian di bawah 16px. */
+@media (pointer: coarse) {
+  input:not([type=checkbox]), textarea { font-size: 16px; }
+}

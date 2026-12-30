@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bagi Rata: hitung patungan</title>
+  <meta name="description" content="Catat belanja bareng, siapa yang nombokin, dan berapa yang harus diganti.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Bagi Rata</h1>
+    <p>Catat belanjanya, langsung ketahuan siapa bayar berapa ke siapa.</p>
+  </header>
+  <p id="galat" class="pesan" role="alert"></p>
+  <p id="memuat">Memuat catatan. Kalau tulisan ini tidak hilang, buka halaman lewat server, bukan klik dua kali filenya.</p>
+
+  <main id="isi" hidden>
+    <div>
+      <section>
+        <h2>Siapa saja?</h2>
+        <form id="form-orang">
+          <label for="nama-orang">Nama, pisahkan dengan koma kalau banyak</label>
+          <div class="sejajar">
+            <input id="nama-orang" autocomplete="off">
+            <button>Tambah orang</button>
+          </div>
+          <p id="pesan-orang" class="pesan" role="alert"></p>
+        </form>
+        <p id="kosong-orang" class="redup">Belum ada orang. Masukkan semua yang ikut patungan.</p>
+        <ul id="daftar-orang"></ul>
+      </section>
+
+      <section>
+        <h2 id="judul-form">Tambah belanja</h2>
+        <p id="kosong-form" class="redup">Tambahkan orang dulu, baru belanjanya bisa dicatat.</p>
+        <form id="form-belanja">
+          <label for="nama-barang">Beli apa?</label>
+          <input id="nama-barang" autocomplete="off">
+          <label for="harga">Harga (Rp)</label>
+          <input id="harga" class="uang" inputmode="numeric" autocomplete="off">
+          <fieldset>
+            <legend>Siapa yang nombokin?</legend>
+            <p class="redup">Kosongkan kalau bayar masing-masing.</p>
+            <div id="pilih-penalang"></div>
+          </fieldset>
+          <fieldset>
+            <legend>Dibagi ke siapa saja?</legend>
+            <label class="semua">
+              <input id="semua" type="checkbox"> Semua orang
+              <span id="jumlah-dipilih" class="redup"></span>
+            </label>
+            <div id="pilih-peserta"></div>
+          </fieldset>
+          <p id="pesan-belanja" class="pesan" role="alert"></p>
+          <button id="simpan-belanja">Tambah belanja</button>
+          <button id="batal" type="button" class="teks" hidden>Batal</button>
+        </form>
+      </section>
+    </div>
+
+    <div>
+      <section class="hasil">
+        <h2 id="judul-hasil" tabindex="-1">Hasil</h2>
+        <p id="kosong-hasil" class="redup">Hasil muncul setelah ada belanja.</p>
+        <div id="hasil">
+          <h3>Yang harus diganti</h3>
+          <div id="transfer"></div>
+          <h3>Bagian tiap orang</h3>
+          <ul id="per-orang"></ul>
+          <p class="baris total"><span>Total belanja</span><span id="total"></span></p>
+          <button id="salin" type="button">Salin hasil</button>
+          <button id="mulai-baru" type="button" class="teks">Mulai baru</button>
+          <p id="pesan-salin" role="status"></p>
+          <textarea id="teks-manual" rows="10" readonly hidden aria-label="Teks hasil"></textarea>
+        </div>
+      </section>
+      <section>
+        <h2 id="judul-belanja" tabindex="-1">Belanja</h2>
+        <p id="kosong-belanja" class="redup">Belum ada belanja yang dicatat.</p>
+        <ul id="daftar-belanja"></ul>
+      </section>
+      <section>
+        <div class="judul-ikon">
+          <h2 id="judul-riwayat" tabindex="-1">Riwayat</h2>
+          <button id="hapus-semua" type="button" class="teks" aria-label="Hapus semua data" title="Hapus semua data">
+            <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M2 5h16M7 5V2h6v3M4 5l1 13h10l1-13M8 9v5M12 9v5"/></svg>
+          </button>
+        </div>
+        <p id="pesan-riwayat" role="status"></p>
+        <p id="kosong-riwayat" class="redup">Belum ada riwayat. Tekan "Mulai baru" untuk menyimpan catatan ini ke sini.</p>
+        <ul id="daftar-riwayat"></ul>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
