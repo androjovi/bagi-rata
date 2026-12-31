@@ -92,6 +92,9 @@ function renderBelanja() {
       const penalang = b.penalang.length
         ? `Ditombokin ${b.penalang.map((p) => (b.penalang.length > 1 ? `${nama(p.id)} ${rupiah(p.jumlah)}` : nama(p.id))).join(', ')}`
         : 'Bayar masing-masing';
+      const dibagi = b.bagian
+        ? `Harga beda: ${b.bagian.map((p) => `${nama(p.id)} ${rupiah(p.jumlah)}`).join(', ')}`
+        : `Dibagi ${b.peserta.length} orang: ${b.peserta.map(nama).join(', ')}`;
       const li = el(
         'li',
         {},
@@ -99,7 +102,7 @@ function renderBelanja() {
         el(
           'div',
           { className: 'rincian' },
-          el('p', { className: 'redup' }, `${penalang}. Dibagi ${b.peserta.length} orang: ${b.peserta.map(nama).join(', ')}.`),
+          el('p', { className: 'redup' }, `${penalang}. ${dibagi}.`),
           ubah,
           hapus,
         ),
@@ -176,45 +179,71 @@ function renderHasil() {
   );
 }
 
-// Pilihan di form: siapa yang ikut, siapa yang nombokin (id -> jumlah), dan teks asli kolom jumlahnya.
+const dicentang = (grup) => [...$(grup).querySelectorAll(':checked')].map((c) => c.value);
+const bacaBagian = () => dicentang('pilih-peserta').map((id) => ({ id, jumlah: keAngka($(`bagian-${id}`).value) }));
+const totalBagian = () => bacaBagian().reduce((t, p) => t + p.jumlah, 0);
+
+// Pilihan di form: siapa yang ikut, siapa yang nombokin (id -> jumlah), harga tiap orang kalau beda,
+// dan teks asli semua kolom jumlahnya.
 function bacaPilihan() {
-  const ids = (grup) => [...$(grup).querySelectorAll(':checked')].map((c) => c.value);
   return {
-    peserta: ids('pilih-peserta'),
-    penalang: ids('pilih-penalang').map((id) => ({ id, jumlah: keAngka($(`jumlah-${id}`).value) })),
-    teks: Object.fromEntries([...$('pilih-penalang').querySelectorAll('.uang')].map((i) => [i.id, i.value])),
+    peserta: dicentang('pilih-peserta'),
+    penalang: dicentang('pilih-penalang').map((id) => ({ id, jumlah: keAngka($(`jumlah-${id}`).value) })),
+    bagian: $('harga-beda').checked ? bacaBagian() : undefined,
+    teks: Object.fromEntries([...form.querySelectorAll('fieldset .uang')].map((i) => [i.id, i.value])),
   };
 }
 
-function renderPilihan({ peserta, penalang, teks = {} }) {
-  const centang = (o, checked) =>
-    el('label', { className: 'chip' }, el('input', { type: 'checkbox', value: o.id, checked }), o.nama);
-  $('pilih-peserta').replaceChildren(...data.orang.map((o) => centang(o, peserta.includes(o.id))));
-  $('pilih-penalang').replaceChildren(
-    ...data.orang.map((o) => {
-      const p = penalang.find((x) => x.id === o.id);
-      const jumlah = el('input', {
-        id: `jumlah-${o.id}`,
+function renderPilihan({ peserta, penalang, bagian = [], teks = {} }) {
+  const pilihan = (o, checked, id, jumlah, placeholder, ariaLabel) =>
+    el(
+      'div',
+      { className: 'penalang' },
+      el('label', { className: 'chip' }, el('input', { type: 'checkbox', value: o.id, checked }), o.nama),
+      el('input', {
+        id,
         className: 'uang',
         inputMode: 'numeric',
         autocomplete: 'off',
-        placeholder: 'Jumlah (Rp)',
-        ariaLabel: `Jumlah yang ditombokin ${o.nama}`,
-        value: teks[`jumlah-${o.id}`] ?? (p?.jumlah ? angka(p.jumlah) : ''),
-      });
-      return el('div', { className: 'penalang' }, centang(o, Boolean(p)), jumlah);
+        placeholder,
+        ariaLabel,
+        value: teks[id] ?? (jumlah ? angka(jumlah) : ''),
+      }),
+    );
+  $('pilih-peserta').replaceChildren(
+    ...data.orang.map((o) => {
+      const p = bagian.find((x) => x.id === o.id);
+      return pilihan(o, peserta.includes(o.id), `bagian-${o.id}`, p?.jumlah, 'Harga (Rp)', `Harga untuk ${o.nama}`);
+    }),
+  );
+  $('pilih-penalang').replaceChildren(
+    ...data.orang.map((o) => {
+      const p = penalang.find((x) => x.id === o.id);
+      return pilihan(o, Boolean(p), `jumlah-${o.id}`, p?.jumlah, 'Jumlah (Rp)', `Jumlah yang ditombokin ${o.nama}`);
     }),
   );
   tampilkanJumlah();
   tampilkanSemua();
 }
 
-// Kolom jumlah hanya perlu kalau yang nombokin lebih dari satu; kalau satu, ia menanggung seluruh harga.
 function tampilkanJumlah() {
-  const dicentang = $('pilih-penalang').querySelectorAll(':checked').length;
-  for (const d of $('pilih-penalang').children) {
-    d.querySelector('.uang').hidden = dicentang < 2 || !d.querySelector('[type=checkbox]').checked;
-  }
+  const beda = $('harga-beda').checked;
+  const atur = (grup, perlu) => {
+    for (const d of $(grup).children) {
+      d.querySelector('.uang').hidden = !perlu || !d.querySelector('[type=checkbox]').checked;
+    }
+  };
+  // Kolom jumlah hanya perlu kalau yang nombokin lebih dari satu; kalau satu, ia menanggung seluruh harga.
+  atur('pilih-penalang', dicentang('pilih-penalang').length > 1);
+  atur('pilih-peserta', beda);
+  $('harga').hidden = $('harga').labels[0].hidden = beda;
+  $('total-beda').hidden = !beda;
+  tampilkanTotal();
+}
+
+function tampilkanTotal() {
+  const total = totalBagian();
+  $('total-beda').lastChild.textContent = Number.isSafeInteger(total) ? rupiah(total) : '-';
 }
 
 function tampilkanSemua() {
@@ -228,6 +257,7 @@ function isiForm(b) {
   idEdit = b?.id ?? null;
   $('nama-barang').value = b?.nama ?? '';
   $('harga').value = b ? angka(b.harga) : '';
+  $('harga-beda').checked = Boolean(b?.bagian);
   renderPilihan(b ?? { peserta: data.orang.map((o) => o.id), penalang: [] });
   $('judul-form').textContent = b ? `Ubah ${b.nama}` : 'Tambah belanja';
   $('simpan-belanja').textContent = b ? 'Simpan perubahan' : 'Tambah belanja';
@@ -264,10 +294,10 @@ $('form-orang').onsubmit = (e) => {
 
 form.onsubmit = (e) => {
   e.preventDefault();
-  const harga = keAngka($('harga').value);
-  const { peserta, penalang } = bacaPilihan();
+  const { peserta, penalang, bagian } = bacaPilihan();
+  const harga = bagian ? totalBagian() : keAngka($('harga').value);
   if (penalang.length === 1) penalang[0].jumlah = harga;
-  const b = { id: idEdit ?? crypto.randomUUID(), nama: $('nama-barang').value.trim(), harga, penalang, peserta };
+  const b = { id: idEdit ?? crypto.randomUUID(), nama: $('nama-barang').value.trim(), harga, penalang, peserta, ...(bagian && { bagian }) };
   const salah = periksaBelanja(b);
   $('pesan-belanja').textContent = salah;
   if (salah) return;
@@ -297,8 +327,12 @@ form.addEventListener('input', (e) => {
   // Hanya ketikan dan hapusan; tempelan tidak disentuh.
   // Selama keyboard HP masih menyusun teks, isi kolom tidak boleh diganti: digitnya bisa masuk dua kali.
   if (!e.isComposing && /^(delete|insertText|insert(From)?Composition)/.test(e.inputType)) susunKolom(e);
+  tampilkanTotal();
 });
-form.addEventListener('compositionend', susunKolom);
+form.addEventListener('compositionend', (e) => {
+  susunKolom(e);
+  tampilkanTotal();
+});
 form.addEventListener('change', (e) => {
   if (e.target.matches('.uang')) rapikan(e.target);
   else {
@@ -313,8 +347,13 @@ function rapikan(input) {
   input.value = n ? angka(n) : '';
 }
 
+$('harga-beda').onchange = (e) => {
+  const total = totalBagian();
+  if (!e.target.checked && Number.isSafeInteger(total) && total > 0) $('harga').value = angka(total);
+};
+
 $('semua').onchange = (e) => {
-  for (const c of $('pilih-peserta').querySelectorAll('input')) c.checked = e.target.checked;
+  for (const c of $('pilih-peserta').querySelectorAll('input[type=checkbox]')) c.checked = e.target.checked;
 };
 
 $('batal').onclick = () => {

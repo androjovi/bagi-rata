@@ -36,7 +36,7 @@ test('dataSah: data lama tanpa riwayat diterima, riwayat rusak ditolak', () => {
   assert.ok(dataSah(kosong));
   const r = { id: 'x', waktu: 1, ...catatan('satu') };
   assert.ok(dataSah({ ...kosong, riwayat: [r] }));
-  for (const riwayat of ['x', {}, [null], [{ ...r, id: 1 }], [{ ...r, waktu: '1' }], [{ ...r, orang: [] }]]) {
+  for (const riwayat of [null, 'x', {}, [null], [{ ...r, id: 1 }], [{ ...r, waktu: '1' }], [{ ...r, orang: [] }]]) {
     assert.equal(dataSah({ ...kosong, riwayat }), false);
   }
 });

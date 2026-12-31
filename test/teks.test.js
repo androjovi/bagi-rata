@@ -98,3 +98,12 @@ test('teks salin dikelompokkan per penerima', () => {
   data.belanja = [{ ...data.belanja[0], penalang: [] }];
   assert.ok(!teksHasil(data).includes('Yang harus diganti'));
 });
+
+test('teks salin memuat harga tiap orang hanya kalau harganya beda', () => {
+  const rata = { id: '1', nama: 'Makan', harga: 64000, penalang: [{ id: 'C', jumlah: 64000 }], peserta: ['A', 'B', 'C'] };
+  const bagian = [{ id: 'A', jumlah: 10000 }, { id: 'B', jumlah: 20000 }, { id: 'C', jumlah: 34000 }];
+  const orang = ['A', 'B', 'C'].map((id) => ({ id, nama: id }));
+  const baris = teksHasil({ orang, belanja: [rata, { ...rata, bagian }] }).split('\n');
+  assert.equal(baris[4], '- Makan: Rp64.000, ditombokin C, untuk A, B, C');
+  assert.equal(baris[5], '- Makan: Rp64.000, ditombokin C, untuk A Rp10.000, B Rp20.000, C Rp34.000');
+});

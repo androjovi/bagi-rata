@@ -2,7 +2,8 @@
 //
 // data = {
 //   orang:   [{ id, nama }],
-//   belanja: [{ id, nama, harga, penalang: [{ id, jumlah }], peserta: [idOrang] }],
+//   belanja: [{ id, nama, harga, penalang: [{ id, jumlah }], peserta: [idOrang],
+//              bagian: [{ id, jumlah }] }],  opsional, harga tiap peserta; tanpa ini harga dibagi rata
 //   riwayat: catatan lama, lihat riwayat.js
 // }
 // Semua uang berupa rupiah bulat. Penalang kosong = tiap peserta bayar bagiannya sendiri ke penjual.
@@ -16,11 +17,17 @@ export function bagi(total, ids) {
   return ids.map((id, i) => ({ id, jumlah: dasar + (i < sisa ? 1 : 0) }));
 }
 
-export function periksaBelanja({ nama, harga, penalang, peserta }) {
+export function periksaBelanja({ nama, harga, penalang, peserta, bagian }) {
   if (!nama) return 'Isi dulu nama barangnya.';
+  if (!peserta.length) return 'Pilih minimal satu orang yang ikut patungan.';
+  if (bagian) {
+    if (bagian.some((p) => !Number.isInteger(p.jumlah) || p.jumlah <= 0)) {
+      return 'Isi harga tiap orang yang dicentang dengan angka bulat, contoh 15.000.';
+    }
+    if (bagian.reduce((t, p) => t + p.jumlah, 0) !== harga) return 'Jumlah harga tiap orang harus sama dengan total.';
+  }
   if (!Number.isInteger(harga) || harga <= 0) return 'Isi harga dengan angka bulat, contoh 15.000.';
   if (harga > HARGA_MAKS) return 'Harga terlalu besar.';
-  if (!peserta.length) return 'Pilih minimal satu orang yang ikut patungan.';
   if (penalang.some((p) => !Number.isInteger(p.jumlah) || p.jumlah <= 0)) {
     return 'Isi jumlah yang ditombokin tiap orang dengan angka bulat, contoh 15.000.';
   }
@@ -32,7 +39,7 @@ export function periksaBelanja({ nama, harga, penalang, peserta }) {
 // Untuk data dari luar (penyimpanan, nanti API): bentuk apa pun boleh masuk, tidak pernah melempar error.
 export function dataSah(data) {
   // Data dari sebelum ada riwayat tetap sah.
-  const riwayat = data?.riwayat ?? [];
+  const { riwayat = [] } = data ?? {};
   return (
     catatanSah(data) && Array.isArray(riwayat) &&
     riwayat.every((r) => catatanSah(r) && typeof r.id === 'string' && Number.isFinite(r.waktu))
@@ -46,10 +53,14 @@ function catatanSah(data) {
   const dikenal = new Set(data.orang.map((o) => o.id));
   if (dikenal.size !== data.orang.length) return false;
   const idSah = (ids) => new Set(ids).size === ids.length && ids.every((id) => dikenal.has(id));
+  const bagianSah = ({ bagian, peserta }) =>
+    bagian === undefined ||
+    (Array.isArray(bagian) && bagian.length === peserta.length &&
+      idSah(bagian.map((p) => p?.id)) && bagian.every((p) => peserta.includes(p.id)));
   return data.belanja.every(
     (b) =>
       teks(b?.id) && teks(b.nama) && Array.isArray(b.peserta) && Array.isArray(b.penalang) &&
-      idSah(b.peserta) && idSah(b.penalang.map((p) => p?.id)) && !periksaBelanja(b),
+      idSah(b.peserta) && idSah(b.penalang.map((p) => p?.id)) && bagianSah(b) && !periksaBelanja(b),
   );
 }
 
@@ -63,9 +74,9 @@ export function hitung({ orang, belanja }) {
   for (const b of belanja) {
     const saldo = new Map(orang.map((o) => [o.id, 0]));
     const giliran = [...b.peserta].sort((x, y) => lebih.get(x) - lebih.get(y));
-    for (const { id, jumlah } of bagi(b.harga, giliran)) {
+    for (const { id, jumlah } of b.bagian ?? bagi(b.harga, giliran)) {
       const o = perOrang.get(id);
-      lebih.set(id, lebih.get(id) + jumlah - b.harga / b.peserta.length);
+      if (!b.bagian) lebih.set(id, lebih.get(id) + jumlah - b.harga / b.peserta.length);
       o.bagian += jumlah;
       if (b.penalang.length) saldo.set(id, -jumlah);
       else o.bayarSendiri += jumlah;

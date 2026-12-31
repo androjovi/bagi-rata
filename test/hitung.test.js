@@ -113,3 +113,34 @@ test('dataSah menerima data aplikasi dan menolak bentuk lain tanpa error', () =>
   }
   for (const x of [null, 1, 'x', []]) assert.equal(dataSah({ orang, belanja: [x] }), false, JSON.stringify(x));
 });
+
+test('periksaBelanja: harga tiap orang', () => {
+  const periksa = (jumlah, harga = jumlah.reduce((t, n) => t + n, 0), penalang = []) =>
+    periksaBelanja({ nama: 'Makan', harga, penalang, peserta: semua, bagian: semua.map((id, i) => ({ id, jumlah: jumlah[i] })) });
+  const isi = 'Isi harga tiap orang yang dicentang dengan angka bulat, contoh 15.000.';
+  assert.equal(periksa([10000, 20000, 34000]), '');
+  for (const n of [NaN, 0, -1, 0.5, '50', undefined]) assert.equal(periksa([10000, 20000, n]), isi, String(n));
+  assert.equal(periksa([10000, 20000, 34000], 60000), 'Jumlah harga tiap orang harus sama dengan total.');
+  assert.equal(periksa([999999999997, 1, 1]), '');
+  assert.equal(periksa([999999999998, 1, 1]), 'Harga terlalu besar.');
+  assert.equal(
+    periksa([10000, 20000, 34000], 64000, [{ id: 'andi', jumlah: 20000 }, { id: 'citra', jumlah: 40000 }]),
+    'Total yang ditombokin harus sama dengan harga.',
+  );
+});
+
+test('dataSah: bagian boleh tidak ada, bentuk rusak ditolak tanpa error', () => {
+  const p = (id, jumlah) => ({ id, jumlah });
+  const b = { id: 'b1', nama: 'Makan', harga: 60, penalang: [], peserta: ['andi', 'budi'] };
+  const sah = (belanja) => {
+    const aktif = dataSah({ orang, belanja: [belanja] });
+    assert.equal(dataSah({ orang: [], belanja: [], riwayat: [{ id: 'r', waktu: 1, orang, belanja: [belanja] }] }), aktif);
+    return aktif;
+  };
+  assert.equal(sah(b), true);
+  assert.equal(sah({ ...b, bagian: [p('budi', 20), p('andi', 40)] }), true);
+  for (const bagian of [
+    null, 0, '', 'x', {}, [], [null], [null, null], [p('andi', 60)], [p('andi', 20), p('hantu', 40)], [p('andi', 20), p('citra', 40)],
+    [p('andi', 20), p('andi', 40)], [p('andi', 20), p('budi', 20), p('citra', 20)], [p('andi', 20), p('budi', 39)], [p('andi', 20), p('budi', '40')],
+  ]) assert.equal(sah({ ...b, bagian }), false, JSON.stringify(bagian));
+});

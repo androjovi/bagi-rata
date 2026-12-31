@@ -39,6 +39,9 @@
         <form id="form-belanja">
           <label for="nama-barang">Beli apa?</label>
           <input id="nama-barang" autocomplete="off">
+          <label class="semua">
+            <input id="harga-beda" type="checkbox" autocomplete="off"> Harga tiap orang beda
+          </label>
           <label for="harga">Harga (Rp)</label>
           <input id="harga" class="uang" inputmode="numeric" autocomplete="off">
           <fieldset>
@@ -53,6 +56,7 @@
               <span id="jumlah-dipilih" class="redup"></span>
             </label>
             <div id="pilih-peserta"></div>
+            <p id="total-beda" class="baris" hidden><span>Total</span><strong></strong></p>
           </fieldset>
           <p id="pesan-belanja" class="pesan" role="alert"></p>
           <button id="simpan-belanja">Tambah belanja</button>

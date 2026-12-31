@@ -35,7 +35,10 @@ export function teksHasil(data) {
     const penalang = b.penalang.length
       ? `ditombokin ${b.penalang.map((p) => nama.get(p.id)).join(', ')}`
       : 'bayar masing-masing';
-    baris.push(`- ${b.nama}: ${rupiah(b.harga)}, ${penalang}, untuk ${b.peserta.map((id) => nama.get(id)).join(', ')}`);
+    const untuk = b.bagian
+      ? b.bagian.map((p) => `${nama.get(p.id)} ${rupiah(p.jumlah)}`)
+      : b.peserta.map((id) => nama.get(id));
+    baris.push(`- ${b.nama}: ${rupiah(b.harga)}, ${penalang}, untuk ${untuk.join(', ')}`);
   }
   baris.push('', '*Bagian tiap orang*');
   for (const o of perOrang) baris.push(`- ${o.nama}: ${rupiah(o.bagian)}`);

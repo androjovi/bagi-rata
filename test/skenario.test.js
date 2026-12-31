@@ -5,12 +5,15 @@ import { hitung, perPenerima } from '../js/hitung.js';
 const jumlahkan = (daftar) => daftar.reduce((t, n) => t + n, 0);
 const buatOrang = (ids) => ids.map((id) => ({ id, nama: id }));
 
-// b(harga, { A: jumlah }, 'ABC'): penalang {} = bayar masing-masing.
-const b = (harga, penalang, peserta) => ({
+const daftar = (isi) => Object.entries(isi).map(([id, jumlah]) => ({ id, jumlah }));
+// b(harga, { A: jumlah }, 'ABC', { A: jumlah }): penalang {} = bayar masing-masing, bagian hanya untuk harga beda.
+const b = (harga, penalang, peserta, bagian) => ({
   harga,
-  penalang: Object.entries(penalang).map(([id, jumlah]) => ({ id, jumlah })),
+  penalang: daftar(penalang),
   peserta: [...peserta],
+  ...(bagian && { bagian: daftar(bagian) }),
 });
+const beda = { A: 10000, B: 20000, C: 34000 };
 const ringkas = (transfer) => Object.fromEntries(transfer.map((t) => [`${t.dari}>${t.ke}`, t.jumlah]));
 
 // [nama, belanja, bagian A sampai E, transfer, bayar sendiri A sampai E]
@@ -33,6 +36,11 @@ const skenario = [
   ['15b sisa digilir tiga kali', Array(3).fill(b(100, { A: 100 }, 'ABC')), [100, 100, 100, 0, 0], { 'B>A': 100, 'C>A': 100 }],
   ['16 campur bayar masing-masing', [b(90000, { A: 90000 }, 'ABC'), b(30000, {}, 'ABC')], [40000, 40000, 40000, 0, 0], { 'B>A': 30000, 'C>A': 30000 }, [10000, 10000, 10000, 0, 0]],
   ['17 harga terbesar', [b(999999999999, { A: 999999999999 }, 'ABC')], [333333333333, 333333333333, 333333333333, 0, 0], { 'B>A': 333333333333, 'C>A': 333333333333 }],
+  ['19 harga beda', [b(64000, { C: 64000 }, 'ABC', beda)], [10000, 20000, 34000, 0, 0], { 'A>C': 10000, 'B>C': 20000 }],
+  ['20 harga beda, dua penalang', [b(64000, { A: 20000, C: 44000 }, 'ABC', beda)], [10000, 20000, 34000, 0, 0], { 'B>A': 10000, 'B>C': 10000 }],
+  ['21 harga beda tanpa penalang', [b(64000, {}, 'ABC', beda)], [10000, 20000, 34000, 0, 0], {}, [10000, 20000, 34000, 0, 0]],
+  ['22 harga beda, penalang tidak ikut', [b(30000, { C: 30000 }, 'AB', { A: 10000, B: 20000 })], [10000, 20000, 0, 0, 0], { 'A>C': 10000, 'B>C': 20000 }],
+  ['23 harga beda tidak mengubah giliran sisa', [b(100, { A: 100 }, 'ABC'), b(64, { C: 64 }, 'ABC', { A: 10, B: 20, C: 34 }), b(100, { A: 100 }, 'ABC')], [77, 87, 100, 0, 0], { 'B>A': 67, 'C>A': 56, 'B>C': 20 }],
 ];
 
 for (const [nama, belanja, bagian, transfer, bayarSendiri = [0, 0, 0, 0, 0]] of skenario) {
@@ -44,6 +52,14 @@ for (const [nama, belanja, bagian, transfer, bayarSendiri = [0, 0, 0, 0, 0]] of 
     assert.deepEqual(ringkas(h.transfer), transfer);
   });
 }
+
+test('harga beda sama dengan belanja terpisah per orang', () => {
+  const orang = buatOrang([...'ABC']);
+  const satu = hitung({ orang, belanja: [b(64000, { C: 64000 }, 'ABC', beda)] });
+  const terpisah = Object.entries(beda).map(([id, harga]) => b(harga, { C: harga }, id));
+  assert.equal(satu.perOrang[2].saldo, 30000);
+  assert.deepEqual(satu, hitung({ orang, belanja: terpisah }));
+});
 
 test('skenario 18 data nyata, 11 orang (nama disamarkan)', () => {
   const ids = [...'ABCDEFGHIJK'];
